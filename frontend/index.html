@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EduEnroll — Student Registration</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --ink:      #0d0d0d;
+      --paper:    #faf7f2;
+      --cream:    #f0ebe1;
+      --gold:     #c9a84c;
+      --gold-lt:  #e8d49a;
+      --rust:     #b84a2a;
+      --sage:     #4a7c6f;
+      --mist:     #8a9fa0;
+      --white:    #ffffff;
+      --error:    #c0392b;
+      --success:  #27ae60;
+      --ff-display: 'Playfair Display', serif;
+      --ff-body:    'DM Sans', sans-serif;
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--ff-body);
+      background: var(--paper);
+      color: var(--ink);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image:
+        radial-gradient(ellipse 80% 60% at 10% 0%, rgba(201,168,76,.10) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 80% at 90% 100%, rgba(74,124,111,.08) 0%, transparent 60%);
+      pointer-events: none; z-index: 0;
+    }
+
+    .page-wrap {
+      position: relative; z-index: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      min-height: 100vh;
+    }
+
+    /* ─── LEFT PANEL ─── */
+    .left-panel {
+      background: var(--ink);
+      display: flex; flex-direction: column;
+      justify-content: space-between;
+      padding: 64px 56px;
+      position: sticky; top: 0; height: 100vh;
+      overflow: hidden;
+    }
+
+    .left-panel::after {
+      content: '';
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 120% 60% at 0% 0%, rgba(201,168,76,.18) 0%, transparent 55%),
+        radial-gradient(ellipse 80% 100% at 100% 100%, rgba(74,124,111,.12) 0%, transparent 55%);
+      pointer-events: none;
+    }
+
+    .panel-logo {
+      display: flex; align-items: center; gap: 12px;
+      opacity: 0; transform: translateY(-20px);
+      animation: fadeUp .7s var(--ease-out-expo) .1s forwards;
+    }
+
+    .logo-mark {
+      width: 44px; height: 44px;
+      border: 2px solid var(--gold); border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--ff-display);
+      font-size: 20px; font-weight: 700; color: var(--gold);
+    }
+
+    .logo-text {
+      font-family: var(--ff-display);
+      font-size: 18px; font-weight: 700; color: var(--white); letter-spacing: .02em;
+    }
+
+    .panel-hero { position: relative; z-index: 1; }
+
+    .panel-eyebrow {
+      font-size: 11px; font-weight: 600; letter-spacing: .18em;
+      text-transform: uppercase; color: var(--gold); margin-bottom: 24px;
+      opacity: 0; transform: translateY(20px);
+      animation: fadeUp .7s var(--ease-out-expo) .25s forwards;
+    }
+
+    .panel-title {
+      font-family: var(--ff-display);
+      font-size: clamp(40px, 5vw, 60px);
+      font-weight: 900; line-height: 1.05; color: var(--white); margin-bottom: 28px;
+      opacity: 0; transform: translateY(20px);
+      animation: fadeUp .8s var(--ease-out-expo) .35s forwards;
+    }
+
+    .panel-title em {
+      font-style: italic;
+      background: linear-gradient(135deg, var(--gold), var(--gold-lt));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+
+    .panel-desc {
+      font-size: 15px; line-height: 1.75; color: rgba(255,255,255,.55); max-width: 340px;
+      opacity: 0; transform: translateY(20px);
+      animation: fadeUp .8s var(--ease-out-expo) .45s forwards;
+    }
+
+    .cf-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(201,168,76,.12);
+      border: 1px solid rgba(201,168,76,.25);
+      border-radius: 20px;
+      padding: 7px 14px;
+      margin-top: 22px;
+      font-size: 11px; font-weight: 600; letter-spacing: .06em;
+      color: var(--gold-lt);
+      opacity: 0; transform: translateY(20px);
+      animation: fadeUp .8s var(--ease-out-expo) .52s forwards;
+    }
+
+    .panel-stats {
+      display: flex; gap: 40px; position: relative; z-index: 1;
+      opacity: 0; transform: translateY(20px);
+      animation: fadeUp .8s var(--ease-out-expo) .6s forwards;
+    }
+
+    .stat { border-top: 1px solid rgba(255,255,255,.12); padding-top: 20px; }
+    .stat-number { font-family: var(--ff-display); font-size: 32px; font-weight: 700; color: var(--gold); }
+    .stat-label { font-size: 12px; letter-spacing: .06em; color: rgba(255,255,255,.4); margin-top: 4px; }
+
+    .deco-ring {
+      position: absolute; right: -120px; top: 50%;
+      transform: translateY(-50%);
+      width: 400px; height: 400px; border-radius: 50%;
+      border: 1px solid rgba(201,168,76,.08); pointer-events: none;
+    }
+    .deco-ring::after {
+      content: ''; position: absolute; inset: 40px;
+      border-radius: 50%; border: 1px solid rgba(201,168,76,.06);
+    }
+
+    /* ─── RIGHT PANEL ─── */
+    .right-panel { padding: 64px 56px; display: flex; flex-direction: column; }
+
+    .tabs {
+      display: flex;
+      border-bottom: 1.5px solid rgba(13,13,13,.1); margin-bottom: 44px;
+      opacity: 0; transform: translateY(16px);
+      animation: fadeUp .7s var(--ease-out-expo) .5s forwards;
+    }
+
+    .tab-btn {
+      background: none; border: none; cursor: pointer;
+      font-family: var(--ff-body); font-size: 13px; font-weight: 600;
+      letter-spacing: .06em; text-transform: uppercase; color: var(--mist);
+      padding: 12px 0; margin-right: 32px; position: relative; transition: color .25s;
+    }
+
+    .tab-btn::after {
+      content: ''; position: absolute; bottom: -1.5px; left: 0; right: 0;
+      height: 2px; background: var(--ink);
+      transform: scaleX(0); transform-origin: left;
+      transition: transform .3s var(--ease-out-expo);
+    }
+
+    .tab-btn.active { color: var(--ink); }
+    .tab-btn.active::after { transform: scaleX(1); }
+    .tab-btn:hover:not(.active) { color: rgba(13,13,13,.6); }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    /* ─── FORM ─── */
+    .form-heading {
+      font-family: var(--ff-display); font-size: clamp(26px, 3vw, 36px); font-weight: 700;
+      line-height: 1.2; margin-bottom: 8px;
+      opacity: 0; transform: translateY(16px);
+      animation: fadeUp .7s var(--ease-out-expo) .6s forwards;
+    }
+
+    .form-sub {
+      font-size: 14px; color: var(--mist); margin-bottom: 36px;
+      opacity: 0; transform: translateY(16px);
+      animation: fadeUp .7s var(--ease-out-expo) .65s forwards;
+    }
+
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .field { display: flex; flex-direction: column; gap: 7px; }
+    .field.full { grid-column: 1 / -1; }
+
+    .field label {
+      font-size: 11px; font-weight: 600; letter-spacing: .10em;
+      text-transform: uppercase; color: rgba(13,13,13,.55);
+    }
+
+    .field-wrap { position: relative; }
+
+    .field-icon {
+      position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+      color: var(--mist); pointer-events: none; font-size: 15px;
+    }
+
+    .field input, .field select {
+      width: 100%;
+      background: var(--white);
+      border: 1.5px solid rgba(13,13,13,.12); border-radius: 8px;
+      padding: 13px 13px 13px 40px;
+      font-family: var(--ff-body); font-size: 14px; color: var(--ink);
+      outline: none; transition: border-color .2s, box-shadow .2s;
+      appearance: none;
+    }
+
+    .field input:focus, .field select:focus {
+      border-color: var(--gold); box-shadow: 0 0 0 3px rgba(201,168,76,.12);
+    }
+
+    .field input.error { border-color: var(--error); }
+    .field input.valid { border-color: var(--sage); }
+
+    .field-msg { font-size: 11px; min-height: 14px; color: var(--error); }
+
+    /* Course cards */
+    .course-grid {
+      grid-column: 1 / -1;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+    }
+
+    .course-card {
+      border: 1.5px solid rgba(13,13,13,.10); border-radius: 10px;
+      padding: 14px; cursor: pointer;
+      transition: border-color .2s, background .2s, box-shadow .2s;
+      position: relative;
+    }
+
+    .course-card input[type="radio"] { position: absolute; opacity: 0; pointer-events: none; }
+    .course-card:hover { border-color: var(--gold-lt); background: rgba(201,168,76,.04); }
+    .course-card.selected {
+      border-color: var(--gold); background: rgba(201,168,76,.07);
+      box-shadow: 0 0 0 3px rgba(201,168,76,.12);
+    }
+
+    .course-icon { font-size: 20px; margin-bottom: 7px; }
+    .course-name { font-size: 12px; font-weight: 600; color: var(--ink); }
+    .course-tag { font-size: 10px; letter-spacing: .04em; color: var(--mist); margin-top: 2px; }
+
+    /* SNS notice */
+    .sns-notice {
+      background: linear-gradient(135deg, rgba(201,168,76,.07), rgba(74,124,111,.05));
+      border: 1px solid rgba(201,168,76,.22); border-radius: 10px;
+      padding: 12px 16px;
+      display: flex; gap: 10px; align-items: flex-start;
+      grid-column: 1 / -1;
+    }
+
+    .sns-notice-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+    .sns-notice-text { font-size: 12px; line-height: 1.6; color: rgba(13,13,13,.6); }
+    .sns-notice-text strong { color: var(--ink); }
+
+    /* Submit */
+    .submit-wrap { grid-column: 1 / -1; margin-top: 4px; }
+
+    .btn-submit {
+      width: 100%; background: var(--ink); color: var(--white);
+      border: none; border-radius: 8px; padding: 16px;
+      font-family: var(--ff-body); font-size: 14px; font-weight: 600;
+      letter-spacing: .06em; text-transform: uppercase;
+      cursor: pointer; position: relative; overflow: hidden;
+      transition: transform .2s, box-shadow .2s;
+    }
+
+    .btn-submit::before {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(135deg, var(--gold), transparent);
+      opacity: 0; transition: opacity .3s;
+    }
+
+    .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(0,0,0,.2); }
+    .btn-submit:hover::before { opacity: .15; }
+    .btn-submit:active { transform: translateY(0); }
+    .btn-submit:disabled { opacity: .6; cursor: not-allowed; transform: none; }
+
+    .btn-text { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 10px; }
+    .spinner { width: 16px; height: 16px; border: 2px solid rgba(255,255,255,.3); border-top-color: #fff; border-radius: 50%; animation: spin .6s linear infinite; display: none; }
+    .btn-submit.loading .spinner { display: block; }
+    .btn-submit.loading .btn-label { display: none; }
+
+    /* ─── TOAST ─── */
+    .toast {
+      position: fixed; bottom: 28px; right: 28px;
+      background: var(--ink); color: var(--white);
+      border-radius: 12px; padding: 16px 22px;
+      max-width: 360px;
+      display: flex; align-items: flex-start; gap: 12px;
+      box-shadow: 0 20px 60px rgba(0,0,0,.25);
+      transform: translateY(20px) scale(.95); opacity: 0; pointer-events: none;
+      transition: all .4s var(--ease-out-expo); z-index: 1000;
+    }
+
+    .toast.show { transform: translateY(0) scale(1); opacity: 1; pointer-events: auto; }
+    .toast.success { border-left: 4px solid var(--sage); }
+    .toast.error   { border-left: 4px solid var(--rust); }
+    .toast-icon { font-size: 20px; flex-shrink: 0; }
+    .toast-title { font-weight: 600; font-size: 14px; margin-bottom: 3px; }
+    .toast-msg { font-size: 12px; color: rgba(255,255,255,.65); line-height: 1.5; }
+
+    /* ─── STUDENTS TAB ─── */
+    .students-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+    .students-title { font-family: var(--ff-display); font-size: 28px; font-weight: 700; }
+
+    .btn-refresh {
+      background: none; border: 1.5px solid rgba(13,13,13,.15); border-radius: 7px;
+      padding: 9px 16px; font-family: var(--ff-body);
+      font-size: 12px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase;
+      cursor: pointer; color: var(--ink);
+      display: flex; align-items: center; gap: 6px; transition: all .2s;
+    }
+
+    .btn-refresh:hover { background: var(--ink); color: var(--white); }
+
+    .search-bar { position: relative; margin-bottom: 18px; }
+
+    .search-bar input {
+      width: 100%; background: var(--white);
+      border: 1.5px solid rgba(13,13,13,.12); border-radius: 8px;
+      padding: 12px 12px 12px 40px;
+      font-family: var(--ff-body); font-size: 14px; color: var(--ink);
+      outline: none; transition: border-color .2s, box-shadow .2s;
+    }
+
+    .search-bar input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(201,168,76,.12); }
+    .search-icon { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--mist); font-size: 14px; }
+
+    .students-list { display: flex; flex-direction: column; gap: 10px; max-height: 60vh; overflow-y: auto; padding-right: 4px; }
+
+    .student-card {
+      background: var(--white); border: 1.5px solid rgba(13,13,13,.07); border-radius: 12px;
+      padding: 16px 18px; display: flex; align-items: center; gap: 14px;
+      transition: box-shadow .2s, border-color .2s;
+      animation: fadeUp .4s var(--ease-out-expo) both;
+    }
+
+    .student-card:hover { border-color: rgba(13,13,13,.15); box-shadow: 0 4px 18px rgba(0,0,0,.06); }
+
+    .student-avatar {
+      width: 44px; height: 44px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--gold), var(--sage));
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--ff-display); font-size: 17px; font-weight: 700;
+      color: var(--white); flex-shrink: 0;
+    }
+
+    .student-info { flex: 1; min-width: 0; }
+    .student-name { font-weight: 600; font-size: 14px; }
+    .student-email { font-size: 12px; color: var(--mist); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .student-meta { text-align: right; flex-shrink: 0; }
+    .student-course {
+      display: inline-block; background: rgba(201,168,76,.12); color: #7a6120;
+      font-size: 10px; font-weight: 600; letter-spacing: .04em;
+      padding: 3px 9px; border-radius: 20px;
+    }
+
+    .student-date { font-size: 11px; color: var(--mist); margin-top: 5px; }
+
+    .empty-state { text-align: center; padding: 50px 20px; color: var(--mist); }
+    .empty-icon { font-size: 44px; margin-bottom: 14px; opacity: .4; }
+    .empty-text { font-size: 14px; }
+    .count-badge { background: var(--ink); color: var(--white); font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 20px; }
+
+    /* ─── SUCCESS OVERLAY ─── */
+    .success-overlay {
+      position: fixed; inset: 0;
+      background: rgba(13,13,13,.8); backdrop-filter: blur(8px);
+      z-index: 900; display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none; transition: opacity .4s;
+    }
+
+    .success-overlay.show { opacity: 1; pointer-events: auto; }
+
+    .success-card {
+      background: var(--white); border-radius: 20px; padding: 52px 44px;
+      text-align: center; max-width: 420px; width: 90%;
+      transform: scale(.9) translateY(30px);
+      transition: transform .5s var(--ease-out-expo);
+    }
+
+    .success-overlay.show .success-card { transform: scale(1) translateY(0); }
+
+    .success-anim {
+      width: 76px; height: 76px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--sage), #2d6a5f);
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 22px; font-size: 34px;
+      animation: popIn .5s var(--ease-out-expo) .1s both;
+    }
+
+    .success-title { font-family: var(--ff-display); font-size: 26px; font-weight: 700; margin-bottom: 10px; }
+    .success-msg { font-size: 14px; color: var(--mist); line-height: 1.7; margin-bottom: 6px; }
+
+    .success-id {
+      font-size: 11px; color: var(--mist); background: var(--cream);
+      border-radius: 6px; padding: 8px 12px; margin: 14px 0 24px;
+      font-family: monospace; word-break: break-all;
+    }
+
+    .btn-done {
+      background: var(--ink); color: var(--white); border: none; border-radius: 8px;
+      padding: 13px 36px; font-family: var(--ff-body); font-size: 14px; font-weight: 600;
+      cursor: pointer; transition: opacity .2s;
+    }
+
+    .btn-done:hover { opacity: .85; }
+
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes popIn { from { transform: scale(0); } to { transform: scale(1); } }
+
+    @media (max-width: 900px) {
+      .page-wrap { grid-template-columns: 1fr; }
+      .left-panel { position: relative; height: auto; padding: 40px 32px; }
+      .deco-ring { display: none; }
+      .right-panel { padding: 40px 32px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .field.full, .submit-wrap, .sns-notice, .course-grid { grid-column: 1; }
+      .course-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 500px) {
+      .right-panel, .left-panel { padding: 28px 18px; }
+      .course-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="page-wrap">
+
+  <!-- ─── LEFT PANEL ─── -->
+  <div class="left-panel">
+    <div class="deco-ring"></div>
+
+    <div class="panel-logo">
+      <div class="logo-mark">E</div>
+      <div class="logo-text">EduEnroll</div>
+    </div>
+
+    <div class="panel-hero">
+      <p class="panel-eyebrow">Student Registration Portal</p>
+      <h1 class="panel-title">Shape your <em>future</em> today.</h1>
+      <p class="panel-desc">Join thousands of students who have launched their careers through our world-class programs. Enroll in minutes and receive your confirmation instantly.</p>
+      <div class="cf-badge">
+        ☁️ Powered by AWS CloudFront &amp; Lambda
+      </div>
+    </div>
+
+    <div class="panel-stats">
+      <div class="stat">
+        <div class="stat-number">12K+</div>
+        <div class="stat-label">Students Enrolled</div>
+      </div>
+      <div class="stat">
+        <div class="stat-number">24</div>
+        <div class="stat-label">Programs</div>
+      </div>
+      <div class="stat">
+        <div class="stat-number">98%</div>
+        <div class="stat-label">Completion Rate</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── RIGHT PANEL ─── -->
+  <div class="right-panel">
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('enroll', this)">Enroll</button>
+      <button class="tab-btn" onclick="switchTab('students', this)">View Students</button>
+    </div>
+
+    <!-- ENROLLMENT FORM -->
+    <div class="tab-content active" id="tab-enroll">
+      <h2 class="form-heading">Create your account</h2>
+      <p class="form-sub">All starred fields are required. A confirmation email will be sent via AWS SNS.</p>
+
+      <form id="enrollForm" novalidate>
+        <div class="form-grid">
+
+          <div class="field">
+            <label for="name">Full Name ✦</label>
+            <div class="field-wrap">
+              <span class="field-icon">👤</span>
+              <input type="text" id="name" placeholder="Arjun Sharma" autocomplete="name" />
+            </div>
+            <span class="field-msg" id="name-msg"></span>
+          </div>
+
+          <div class="field">
+            <label for="email">Email Address ✦</label>
+            <div class="field-wrap">
+              <span class="field-icon">✉️</span>
+              <input type="email" id="email" placeholder="arjun@example.com" autocomplete="email" />
+            </div>
+            <span class="field-msg" id="email-msg"></span>
+          </div>
+
+          <div class="field">
+            <label for="phone">Phone Number</label>
+            <div class="field-wrap">
+              <span class="field-icon">📱</span>
+              <input type="tel" id="phone" placeholder="+91 9876543210" autocomplete="tel" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="address">City / Address</label>
+            <div class="field-wrap">
+              <span class="field-icon">📍</span>
+              <input type="text" id="address" placeholder="Hyderabad, Telangana" />
+            </div>
+          </div>
+
+          <!-- Course cards -->
+          <div class="field full">
+            <label>Select a Course ✦</label>
+            <div class="course-grid" id="courseGrid">
+              <label class="course-card" onclick="selectCourse(this,'Cloud Computing (AWS)')">
+                <input type="radio" name="course" value="Cloud Computing (AWS)" />
+                <div class="course-icon">☁️</div>
+                <div class="course-name">Cloud Computing</div>
+                <div class="course-tag">AWS · Azure · GCP</div>
+              </label>
+              <label class="course-card" onclick="selectCourse(this,'DevOps & CI/CD')">
+                <input type="radio" name="course" value="DevOps & CI/CD" />
+                <div class="course-icon">🔧</div>
+                <div class="course-name">DevOps & CI/CD</div>
+                <div class="course-tag">Docker · Jenkins · K8s</div>
+              </label>
+              <label class="course-card" onclick="selectCourse(this,'Terraform & IaC')">
+                <input type="radio" name="course" value="Terraform & IaC" />
+                <div class="course-icon">🏗️</div>
+                <div class="course-name">Terraform & IaC</div>
+                <div class="course-tag">Infrastructure as Code</div>
+              </label>
+              <label class="course-card" onclick="selectCourse(this,'Data Science & ML')">
+                <input type="radio" name="course" value="Data Science & ML" />
+                <div class="course-icon">🤖</div>
+                <div class="course-name">Data Science & ML</div>
+                <div class="course-tag">Python · TensorFlow</div>
+              </label>
+              <label class="course-card" onclick="selectCourse(this,'Full Stack Development')">
+                <input type="radio" name="course" value="Full Stack Development" />
+                <div class="course-icon">💻</div>
+                <div class="course-name">Full Stack Dev</div>
+                <div class="course-tag">React · Node · SQL</div>
+              </label>
+              <label class="course-card" onclick="selectCourse(this,'Cybersecurity')">
+                <input type="radio" name="course" value="Cybersecurity" />
+                <div class="course-icon">🔐</div>
+                <div class="course-name">Cybersecurity</div>
+                <div class="course-tag">Ethical Hacking · SOC</div>
+              </label>
+            </div>
+            <span class="field-msg" id="course-msg"></span>
+          </div>
+
+          <div class="sns-notice">
+            <span class="sns-notice-icon">📧</span>
+            <div class="sns-notice-text">
+              <strong>Instant Email via AWS SNS.</strong> After enrollment, a confirmation is dispatched automatically to your inbox through Amazon SNS. Delivered over CloudFront CDN globally.
+            </div>
+          </div>
+
+          <div class="submit-wrap">
+            <button type="submit" class="btn-submit" id="submitBtn">
+              <span class="btn-text">
+                <div class="spinner"></div>
+                <span class="btn-label">Enroll Now →</span>
+              </span>
+            </button>
+          </div>
+
+        </div>
+      </form>
+    </div>
+
+    <!-- STUDENTS LIST -->
+    <div class="tab-content" id="tab-students">
+      <div class="students-header">
+        <h2 class="students-title">Enrolled Students</h2>
+        <button class="btn-refresh" onclick="loadStudents()">🔄 Refresh</button>
+      </div>
+
+      <div class="search-bar">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="searchInput" placeholder="Search by name, email or course…" oninput="filterStudents()" />
+      </div>
+
+      <div id="studentsList" class="students-list">
+        <div class="empty-state">
+          <div class="empty-icon">📚</div>
+          <div class="empty-text">Click Refresh to load enrolled students</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- SUCCESS OVERLAY -->
+<div class="success-overlay" id="successOverlay">
+  <div class="success-card">
+    <div class="success-anim">✓</div>
+    <h3 class="success-title">You're enrolled!</h3>
+    <p class="success-msg">Your enrollment is confirmed.<br/>Check your inbox — AWS SNS has sent your welcome email.</p>
+    <div class="success-id" id="successId"></div>
+    <button class="btn-done" onclick="closeSuccess()">Back to Portal</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <span class="toast-icon" id="toastIcon"></span>
+  <div>
+    <div class="toast-title" id="toastTitle"></div>
+    <div class="toast-msg" id="toastMsg"></div>
+  </div>
+</div>
+
+<script>
+  // ── Auto-injected by Terraform templatefile() ──
+  const API_ENDPOINT = "${api_endpoint}";
+
+  let selectedCourse = "";
+  let allStudents = [];
+
+  function switchTab(tab, btn) {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".tab-content").forEach(c => c.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("tab-" + tab).classList.add("active");
+    if (tab === "students") loadStudents();
+  }
+
+  function selectCourse(el, course) {
+    document.querySelectorAll(".course-card").forEach(c => c.classList.remove("selected"));
+    el.classList.add("selected");
+    selectedCourse = course;
+    document.getElementById("course-msg").textContent = "";
+  }
+
+  function showFieldError(id, msg) {
+    const el = document.getElementById(id + "-msg");
+    if (el) { el.textContent = "⚠ " + msg; el.className = "field-msg"; }
+    const inp = document.getElementById(id);
+    if (inp) { inp.classList.add("error"); inp.classList.remove("valid"); }
+  }
+
+  function clearFieldError(id) {
+    const el = document.getElementById(id + "-msg");
+    if (el) el.textContent = "";
+    const inp = document.getElementById(id);
+    if (inp) { inp.classList.remove("error"); inp.classList.add("valid"); }
+  }
+
+  function validateForm() {
+    let valid = true;
+    const name = document.getElementById("name").value.trim();
+    const email = document.getElementById("email").value.trim();
+    const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!name || name.length < 2) { showFieldError("name", "Please enter your full name"); valid = false; }
+    else clearFieldError("name");
+
+    if (!email || !emailRe.test(email)) { showFieldError("email", "Enter a valid email address"); valid = false; }
+    else clearFieldError("email");
+
+    if (!selectedCourse) {
+      document.getElementById("course-msg").textContent = "⚠ Please select a course";
+      valid = false;
+    } else {
+      document.getElementById("course-msg").textContent = "";
+    }
+    return valid;
+  }
+
+  let toastTimeout;
+  function showToast(type, title, msg) {
+    clearTimeout(toastTimeout);
+    const t = document.getElementById("toast");
+    document.getElementById("toastIcon").textContent = type === "success" ? "✅" : "❌";
+    document.getElementById("toastTitle").textContent = title;
+    document.getElementById("toastMsg").textContent = msg;
+    t.className = "toast " + type + " show";
+    toastTimeout = setTimeout(() => t.classList.remove("show"), 5500);
+  }
+
+  document.getElementById("enrollForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!validateForm()) return;
+
+    const btn = document.getElementById("submitBtn");
+    btn.classList.add("loading"); btn.disabled = true;
+
+    const payload = {
+      name:    document.getElementById("name").value.trim(),
+      email:   document.getElementById("email").value.trim().toLowerCase(),
+      course:  selectedCourse,
+      phone:   document.getElementById("phone").value.trim(),
+      address: document.getElementById("address").value.trim(),
+    };
+
+    try {
+      const res = await fetch(API_ENDPOINT + "/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+
+      if (res.ok) {
+        document.getElementById("successId").textContent = "Student ID: " + data.studentId;
+        document.getElementById("successOverlay").classList.add("show");
+        document.getElementById("enrollForm").reset();
+        document.querySelectorAll(".course-card").forEach(c => c.classList.remove("selected"));
+        document.querySelectorAll("input.valid").forEach(i => i.classList.remove("valid"));
+        selectedCourse = "";
+      } else {
+        showToast("error", "Registration Failed", data.error || "Something went wrong. Please try again.");
+      }
+    } catch (err) {
+      showToast("error", "Network Error", "Could not reach the server. Please try again.");
+      console.error(err);
+    } finally {
+      btn.classList.remove("loading"); btn.disabled = false;
+    }
+  });
+
+  function closeSuccess() {
+    document.getElementById("successOverlay").classList.remove("show");
+  }
+
+  document.getElementById("successOverlay").addEventListener("click", (e) => {
+    if (e.target === e.currentTarget) closeSuccess();
+  });
+
+  async function loadStudents() {
+    const list = document.getElementById("studentsList");
+    list.innerHTML = '<div class="empty-state"><div class="empty-icon">⏳</div><div class="empty-text">Loading…</div></div>';
+    try {
+      const res = await fetch(API_ENDPOINT + "/students");
+      const data = await res.json();
+      allStudents = data.students || [];
+      renderStudents(allStudents);
+    } catch (err) {
+      list.innerHTML = '<div class="empty-state"><div class="empty-icon">⚠️</div><div class="empty-text">Failed to load. Check connection.</div></div>';
+    }
+  }
+
+  function renderStudents(students) {
+    const list = document.getElementById("studentsList");
+    const title = document.querySelector(".students-title");
+    if (students.length) {
+      title.innerHTML = 'Enrolled Students <span class="count-badge">' + students.length + '</span>';
+    }
+    if (!students.length) {
+      list.innerHTML = '<div class="empty-state"><div class="empty-icon">🎓</div><div class="empty-text">No students enrolled yet</div></div>';
+      return;
+    }
+    list.innerHTML = students.map((s, i) => `
+      <div class="student-card" style="animation-delay:$${i * 40}ms">
+        <div class="student-avatar">$${escHtml(s.name.charAt(0).toUpperCase())}</div>
+        <div class="student-info">
+          <div class="student-name">$${escHtml(s.name)}</div>
+          <div class="student-email">$${escHtml(s.email)}</div>
+        </div>
+        <div class="student-meta">
+          <div class="student-course">$${escHtml(s.course)}</div>
+          <div class="student-date">$${formatDate(s.enrolledAt)}</div>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  function filterStudents() {
+    const q = document.getElementById("searchInput").value.toLowerCase();
+    renderStudents(allStudents.filter(s =>
+      s.name.toLowerCase().includes(q) ||
+      s.email.toLowerCase().includes(q) ||
+      s.course.toLowerCase().includes(q)
+    ));
+  }
+
+  function escHtml(str) {
+    return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  }
+
+  function formatDate(iso) {
+    if (!iso) return "";
+    return new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+  }
+</script>
+</body>
+</html>
