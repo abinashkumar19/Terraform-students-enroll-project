@@ -1,4 +1,4 @@
-# 🎓 Student Enrollment System — Full AWS Stack
+# 🎓 Student Enrollment System — Full Stack Terraform Aws Project
 
 Complete serverless enrollment portal with CloudFront CDN.
 
@@ -76,45 +76,3 @@ Open that URL in any browser — it works globally via CloudFront edge locations
 
 > For production with instant HTML emails (no subscription confirm step), replace SNS with **Amazon SES**.
 
-## Re-deploy Frontend After Edits
-
-```bash
-cd terraform/
-terraform apply -target=aws_s3_object.index
-
-# Invalidate CloudFront cache so users get the new version immediately
-aws cloudfront create-invalidation \
-  --distribution-id $(terraform output -raw cloudfront_distribution_id) \
-  --paths "/*"
-```
-
-## Variables (terraform.tfvars)
-
-```hcl
-aws_region   = "us-east-1"
-project_name = "student-enrollment"
-environment  = "dev"
-```
-
-## Destroy Everything
-
-```bash
-cd terraform/
-terraform destroy
-```
-
-## Project Structure
-
-```
-terraform-student-enrollment/
-├── terraform/
-│   ├── main.tf          ← All AWS resources (S3, CloudFront, API GW, Lambda, DynamoDB, SNS)
-│   ├── variables.tf     ← Input variables
-│   └── outputs.tf       ← CloudFront URL, S3 bucket, API endpoint, etc.
-├── lambda/
-│   ├── register.py      ← POST /register handler + SNS email
-│   └── list_students.py ← GET /students handler
-├── frontend/
-│   └── index.html       ← Advanced UI (auto API URL injected by Terraform)
-└── README.md
-```
